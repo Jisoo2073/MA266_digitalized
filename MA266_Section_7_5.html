@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MA 266 · Section 7.5 · Periodic and Piecewise Continuous Inputs</title>
+  <style>
+    :root { color-scheme: light; --ink:#182536; --muted:#48566a; --line:#ccd9e2; --accent:#075b63; --wash:#eaf5f5; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6f8; color:var(--ink); font:1.05rem/1.65 system-ui,sans-serif; }
+    header, main, footer { width:min(900px, calc(100% - 2rem)); margin:auto; }
+    header { padding:2.75rem 0 1.5rem; }
+    h1,h2,h3 { line-height:1.22; }
+    h1 { max-width:18ch; font-size:clamp(2rem,5vw,3.5rem); margin:.3rem 0 .9rem; }
+    h2 { font-size:1.65rem; margin-top:0; }
+    h3 { font-size:1.15rem; }
+    .meta, caption, figcaption, footer { color:var(--muted); }
+    .meta { font-weight:650; }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    nav ul { display:flex; flex-wrap:wrap; gap:.45rem 1.15rem; padding:0; list-style:none; }
+    section { background:white; border:1px solid var(--line); border-radius:1rem; padding:clamp(1rem,4vw,2rem); margin-bottom:1rem; }
+    .equation { background:var(--wash); border-left:3px solid var(--accent); padding:.7rem .9rem; overflow-x:auto; font:1.12rem/1.7 Georgia,serif; }
+    .equation span { display:block; min-width:max-content; }
+    .table-wrap { overflow-x:auto; }
+    table { border-collapse:collapse; width:100%; }
+    th,td { padding:.55rem .6rem; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { background:var(--wash); }
+    figure { margin:1.2rem 0; }
+    svg { width:min(100%, 510px); height:auto; display:block; }
+    footer { padding:.3rem 0 2rem; font-size:.9rem; }
+    @media print { body { background:white; color:black; } section { border-color:#aaa; } nav { display:none; } h2,h3 { break-after:avoid; } figure, .equation { break-inside:avoid; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="meta">MA 266 · Section 7.5 · Lecture 38 · November 30, 2026</div>
+    <h1>Periodic and Piecewise Continuous Inputs</h1>
+    <p>Laplace transforms turn time-dependent inputs into expressions in <i>s</i>. This lecture covers two useful ways to handle inputs that change over time. Use a unit step to switch a formula on or off at a specific time. For a repeating input, integrate over one period and account for all later repetitions with a geometric series.</p>
+    <nav aria-label="Contents">
+      <ul>
+        <li><a href="#review">Transform rules</a></li>
+        <li><a href="#steps">Unit steps</a></li>
+        <li><a href="#periodic">Periodic inputs</a></li>
+        <li><a href="#cosine">Example 1</a></li>
+        <li><a href="#piecewise">Example 2</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section id="review">
+      <h2>Laplace transform rules</h2>
+      <p>The Laplace transform of <i>f</i>(<i>t</i>) is <i>F</i>(<i>s</i>) = ∫₀<sup>∞</sup> e<sup>−st</sup><i>f</i>(<i>t</i>) d<i>t</i>. The inverse transform recovers the time-domain function. Write <i>G</i>(<i>s</i>) for the transform of <i>g</i>(<i>t</i>). The rules below apply where the relevant transforms and integrals exist.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Operation</th><th scope="col">Time domain</th><th scope="col">Laplace domain</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Integrate from 0 to <i>t</i></th><td>∫₀<sup>t</sup> f(u) du</td><td>F(s)/s</td></tr>
+            <tr><th scope="row">Multiply by an exponential</th><td>e<sup>at</sup>f(t)</td><td>F(s − a)</td></tr>
+            <tr><th scope="row">Convolve</th><td>(f ∗ g)(t) = ∫₀<sup>t</sup> f(u)g(t − u) du</td><td>F(s)G(s)</td></tr>
+            <tr><th scope="row">Multiply by t</th><td>t f(t)</td><td>−F′(s)</td></tr>
+            <tr><th scope="row">Multiply by a power of t</th><td>t<sup>n</sup>f(t)</td><td>(−1)<sup>n</sup>F<sup>(n)</sup>(s)</td></tr>
+            <tr><th scope="row">Divide by t</th><td>f(t)/t</td><td>∫<sub>s</sub><sup>∞</sup> F(u) du</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Read the table right to left when taking an inverse transform. For example, the inverse of F(s)G(s) is the convolution integral. The exponential rule shifts the variable <i>s</i>. The unit-step rule below delays the input in time.</p>
+    </section>
+
+    <section id="steps">
+      <h2>Unit steps and time shifts</h2>
+      <p>The unit step <i>u</i>(<i>t</i> − <i>a</i>) equals 0 before time <i>a</i> and 1 from time <i>a</i> onward. Multiplying by it turns a formula on at <i>a</i>. Subtracting a second step gives a window that stays on only for <i>a</i> ≤ <i>t</i> &lt; <i>b</i>.</p>
+      <div class="equation">
+        <span>Window = u(t − a) − u(t − b)</span>
+        <span>ℒ{u(t − a)} = e<sup>−as</sup>/s</span>
+        <span>ℒ{u(t − a)f(t − a)} = e<sup>−as</sup>F(s)</span>
+        <span>ℒ<sup>−1</sup>{e<sup>−as</sup>F(s)} = u(t − a)f(t − a)</span>
+      </div>
+      <p>When a formula still contains <i>t</i>, rewrite it using the time elapsed since the switch. For example, <i>t</i>² becomes [(<i>t</i> − 1) + 1]² when it is multiplied by <i>u</i>(<i>t</i> − 1). Equivalently, to transform <i>u</i>(<i>t</i> − <i>a</i>)<i>q</i>(<i>t</i>), compute the transform of <i>q</i>(<i>t</i> + <i>a</i>) and multiply by e<sup>−as</sup>. This follows by substituting <i>t</i> = <i>a</i> + <i>v</i> in the defining integral.</p>
+    </section>
+
+    <section id="periodic">
+      <h2>Periodic inputs</h2>
+      <p>An input has period <i>P</i> &gt; 0 if <i>f</i>(<i>t</i> + <i>P</i>) = <i>f</i>(<i>t</i>) for every <i>t</i> ≥ 0. For a piecewise continuous periodic input and real <i>s</i> &gt; 0, its transform is</p>
+      <div class="equation"><span>F(s) = [∫₀<sup>P</sup> e<sup>−st</sup>f(t) dt] / (1 − e<sup>−Ps</sup>).</span></div>
+      <p>Call the integral over the first period <i>I</i>. The second period contributes e<sup>−Ps</sup><i>I</i> because the waveform repeats one period later. The third contributes e<sup>−2Ps</sup><i>I</i>. Adding this geometric series gives <i>I</i>/(1 − e<sup>−Ps</sup>).</p>
+    </section>
+
+    <section id="cosine">
+      <h2>Example 1 · Invert a cosine pulse</h2>
+      <p>Find the inverse Laplace transform of F(s) = s(1 − e<sup>−2s</sup>)/(s² + π²).</p>
+      <ol>
+        <li>Expand the numerator to get s/(s² + π²) − e<sup>−2s</sup>s/(s² + π²).</li>
+        <li>The first term gives cos(πt). The exponential in the second term delays that cosine by 2 and switches it on at t = 2.</li>
+        <li>Since the cosine has period 2, cos(π(t − 2)) = cos(πt). From t = 2 onward, the two cosine terms cancel.</li>
+      </ol>
+      <div class="equation">
+        <span>f(t) = cos(πt) − u(t − 2)cos(π(t − 2))</span>
+        <span>f(t) = cos(πt) for 0 ≤ t &lt; 2, and f(t) = 0 for t ≥ 2.</span>
+      </div>
+      <p>This pulse contains one full cosine cycle. If that cycle repeated indefinitely, the periodic-input formula would divide its transform by 1 − e<sup>−2s</sup> and recover s/(s² + π²).</p>
+    </section>
+
+    <section id="piecewise">
+      <h2>Example 2 · Transform an input with two formulas</h2>
+      <div class="equation">
+        <span>f(t) = t² for 0 ≤ t &lt; 1</span>
+        <span>f(t) = 4 − t for 1 ≤ t &lt; 2</span>
+        <span>f(t) = 0 for t ≥ 2</span>
+      </div>
+      <p>The half-open intervals assign each switch time to the new formula. Changing the value at t = 1 or t = 2 leaves the Laplace transform unchanged.</p>
+
+      <!-- Plot coordinates use 140 px per unit of time and 40 px per unit of f(t). -->
+      <figure>
+        <svg viewBox="0 0 440 207" role="img" aria-labelledby="plot-title plot-description">
+          <title id="plot-title">The piecewise input in Example 2</title>
+          <desc id="plot-description">The parabola rises from zero toward one before t equals one. The function jumps to three, falls toward two, then drops to zero at t equals two.</desc>
+          <path d="M48 18 V166 H412 M48 46 H328 M48 86 H328 M48 126 H188 M188 46 V166 M328 86 V166" fill="none" stroke="#d4dee5" stroke-width="1.3" stroke-dasharray="4 4"/>
+          <path d="M48 18 V166 H412" fill="none" stroke="#48566a" stroke-width="1.5"/>
+          <path d="M48 166 Q118 166 188 126 M188 46 L328 86 M328 166 H402" fill="none" stroke="#075b63" stroke-width="3"/>
+          <g fill="white" stroke="#075b63" stroke-width="2">
+            <circle cx="188" cy="126" r="4.5"/><circle cx="328" cy="86" r="4.5"/>
+          </g>
+          <g fill="#075b63">
+            <circle cx="48" cy="166" r="4.5"/><circle cx="188" cy="46" r="4.5"/><circle cx="328" cy="166" r="4.5"/>
+          </g>
+          <g font-family="system-ui, sans-serif" font-size="14" fill="#182536">
+            <text x="15" y="24">f(t)</text><text x="30" y="51">3</text><text x="30" y="91">2</text>
+            <text x="30" y="131">1</text><text x="44" y="189">0</text><text x="184" y="189">1</text>
+            <text x="324" y="189">2</text><text x="414" y="172">t</text>
+          </g>
+        </svg>
+        <figcaption>Filled circles mark included endpoints. Open circles show the values approached just before each switch.</figcaption>
+      </figure>
+
+      <h3>1. Use a window for each active interval</h3>
+      <div class="equation">
+        <span>f(t) = t²[1 − u(t − 1)] + (4 − t)[u(t − 1) − u(t − 2)], &nbsp; t ≥ 0.</span>
+      </div>
+      <p>The first bracket turns off t² at t = 1. The second turns on 4 − t at t = 1 and turns it off at t = 2.</p>
+
+      <h3>2. Rewrite each delayed formula and transform it</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Term after expanding</th><th scope="col">Formula before the delay</th><th scope="col">Signed transform</th></tr></thead>
+          <tbody>
+            <tr><td>t²</td><td>t²</td><td>2/s³</td></tr>
+            <tr><td>−t²u(t − 1)</td><td>(t + 1)² = t² + 2t + 1</td><td>−e<sup>−s</sup>(2/s³ + 2/s² + 1/s)</td></tr>
+            <tr><td>+(4 − t)u(t − 1)</td><td>4 − (t + 1) = 3 − t</td><td>+e<sup>−s</sup>(3/s − 1/s²)</td></tr>
+            <tr><td>−(4 − t)u(t − 2)</td><td>4 − (t + 2) = 2 − t</td><td>−e<sup>−2s</sup>(2/s − 1/s²)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Use ℒ{1} = 1/s, ℒ{t} = 1/s², and ℒ{t²} = 2/s³. For example, at t = 1 the clock for the middle piece resets to zero. The new formula starts at 3 and decreases as time elapses, so its shifted polynomial is 3 − t before applying the delay.</p>
+
+      <h3>3. Combine the terms</h3>
+      <div class="equation">
+        <span>F(s) = 2/s³ + e<sup>−s</sup>(2/s − 3/s² − 2/s³) − e<sup>−2s</sup>(2/s − 1/s²).</span>
+      </div>
+      <p>The two terms that switch a formula off carry minus signs. A direct check is to integrate e<sup>−st</sup>t² over [0, 1] and e<sup>−st</sup>(4 − t) over [1, 2] and add the results.</p>
+    </section>
+  </main>
+
+  <footer>
+    Based on the handwritten Section 7.5 lecture notes. The lecture lists Online HW 34 and Handwritten HW 35 (Section 7.5, problems 17 and 21).
+  </footer>
+</body>
+</html>
